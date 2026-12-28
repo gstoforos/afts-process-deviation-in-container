@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Deviation In-Container | Advanced Food-Tech Solutions</title>
+<meta name="description" content="Heat exchangers and holding tubes for food plants, with the F value, a report and a datasheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* The sign-in, in the form of the one on Process Schedule */
+*{box-sizing:border-box}
+html{background:#08090b}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#08090b;color:#f2f4f6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.back{position:fixed;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.gate{flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:clamp(22px,4vw,56px) 22px;position:relative}
+.card{width:100%;max-width:430px;background:#14171a;border:1px solid #2a2f35;border-radius:12px;padding:30px 30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.brand{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#8d949c;margin-bottom:16px}
+.card h1{margin:0 0 4px;font-size:1.12rem;color:#f2f4f6;letter-spacing:-.01em;font-weight:650}
+.sub{margin:0 0 20px;font-size:.8rem;line-height:1.55;color:#98a0a8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.card label{display:block;margin-bottom:13px}
+.lbl{display:block;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#98a0a8;margin-bottom:5px}
+.card input:not([type=checkbox]){display:block;width:100%;margin:0;background:#0d1012;border:1px solid #333a41;border-radius:7px;padding:10px 12px;color:#f2f4f6;font-size:.88rem;font-weight:400;line-height:1.35;font-family:inherit;outline:none}
+.card input:not([type=checkbox]):focus{border-color:#8b9299;box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+.card input::placeholder{color:#737b84;opacity:1}
+.card #token{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+.card .keep{display:flex;align-items:center;gap:9px;width:fit-content;margin:2px 0 12px;padding:3px 0;font-size:.8rem;color:#c3c9cf;cursor:pointer}
+.keep input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:18px;height:18px;margin:0;border:1px solid #59616a;border-radius:4px;background:#0d1012;cursor:pointer;display:grid;place-content:center}
+.keep input:checked{background:#f2f4f6;border-color:#f2f4f6}
+.keep input:checked::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #101315;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.keep input:focus-visible,.card button:focus-visible,.card a:focus-visible{outline:2px solid #8b9299;outline-offset:2px}
+.card button{width:100%;margin:0;padding:12px;background:#f2f4f6;color:#101315;border:0;border-radius:7px;font-size:.88rem;font-weight:600;font-family:inherit;cursor:pointer}
+.card button:hover{background:#fff}
+.card button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;margin-top:9px}
+.card .row button{background:transparent;color:#aeb5bc;border:1px solid #333a41;font-weight:500;font-size:.78rem;padding:9px}
+.card .row button:hover{background:#1b1f23;color:#f2f4f6}
+#msg{margin-top:13px;font-size:.79rem;line-height:1.5;color:#d8dade;min-height:1px}
+#msg.err{padding:9px 12px;border-left:3px solid #EF9220;background:#1b1f23}
+.kept{display:none;margin-top:13px;font-size:.79rem;line-height:1.5;color:#c3c9cf}
+.more{margin-top:16px;padding-top:14px;border-top:1px solid #23282d;font-size:.75rem;line-height:1.6;color:#8d949c}
+.foot{margin-top:16px;padding-top:14px;border-top:1px solid #23282d;font-size:.73rem;line-height:1.65;color:#868e97}
+.card a{color:#f2f4f6;text-decoration:underline;text-underline-offset:2px}
+#busy{display:none;text-align:center;padding:26px 0 30px}
+#busy .sub{margin:0}
+#busy .bar{width:190px;height:3px;margin:20px auto 0;background:#2a2f35;border-radius:3px;overflow:hidden}
+#busy .bar i{display:block;width:40%;height:100%;background:#EF9220;animation:go 1.1s ease-in-out infinite}
+@keyframes go{0%{margin-left:-40%}100%{margin-left:100%}}
+body.busy #busy{display:block}
+body.busy #form{display:none}
+@media (max-width:600px){
+  .card{padding:24px 20px 22px}
+  .card input:not([type=checkbox]){font-size:16px}   /* a phone zooms into anything smaller */
+  .card .two input::placeholder{font-size:13.5px}
+  .card .keep{padding:8px 0;margin:0 0 8px;font-size:.88rem}
+}
+</style>
+</head>
+<body>
+<svg class="back" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M80 250h430a90 90 0 0 1 0 330H80zM80 236v358M66 236h28M66 594h28M190 580v70M420 580v70M150 650h330"/><circle cx="300" cy="415" r="108"/><path d="M230 360h60v104h-60zM310 360h60v104h-60zM230 372h60M310 372h60M230 452h60M310 452h60"/><path d="M270 250v-54M256 196h28"/><path d="M960 190v430h390"/><path d="M976 600L1040 270h120v64h54v-64h70v320h50" stroke-width="3.2"/><path d="M976 604c90-10 130-250 300-268c40 0 44 150 72 210" stroke-dasharray="10 12"/></svg>
+<main class="gate">
+  <div class="card">
+    <div id="busy"><h1>Opening Process Deviation In-Container</h1><p class="sub">A few seconds</p><div class="bar"><i></i></div></div>
+    <form id="form" autocomplete="on">
+      <div class="brand">Advanced Food-Tech Solutions</div>
+      <h1>Process Deviation In-Container</h1>
+      <p class="sub">Enter the details from your confirmation email to start a session</p>
+      <div class="two">
+        <label><span class="lbl">First name</span><input id="first" autocomplete="given-name" spellcheck="false" placeholder="As on your receipt"></label>
+        <label><span class="lbl">Last name</span><input id="last" autocomplete="family-name" spellcheck="false" placeholder="As on your receipt"></label>
+      </div>
+      <label><span class="lbl">Email used at checkout</span><input id="email" type="email" autocomplete="email" spellcheck="false" placeholder="Email used at checkout"></label>
+      <label><span class="lbl">License token</span><input id="token" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ICD-XXXX-XXXX-XXXX"></label>
+      <label class="keep"><input id="keep" type="checkbox" checked>Remember me on this computer</label>
+      <button id="go" type="submit">Start session</button>
+      <div class="row"><button type="button" id="check">Check my balance</button><button type="button" id="lost">Email me my token</button></div>
+      <div id="msg" role="status"></div>
+      <div class="kept" id="kept">Your last deviation is still on this computer. <a href="#" id="kept-a">Save it as a file</a></div>
+      <div class="more">No token yet? <a href="https://www.advfood.tech/process-deviation-in-container">See the free preview</a> or <a href="https://www.advfood.tech/food-tech-programs">the plans and prices</a></div>
+      <div class="foot">
+        The 30 days of a deviation start when you first open the program. Come back inside them with the same token and nothing further is spent. A site license opens any number of deviations.<br><br>
+        Questions? <a href="mailto:info@advfood.tech">info@advfood.tech</a>
+      </div>
+    </form>
+  </div>
+</main>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:14px;margin:0;background:#111;color:#fff;text-align:center">Process Deviation In-Container needs JavaScript</p></noscript>
+<script>
+/* Only the sign-in is on this page. The program itself is sent by the token
+   server, and only to a session it has opened. */
+(function(){
+  "use strict";
+  var GATE_URL = "https://script.google.com/macros/s/AKfycbx24KRX6FbW8hnmQiaMNuqJKJmYOZjjfqfI63T7T_csY25SbssSQbN5kRCw31qRYOZYMA/exec";
+  var KEY = "afts-devincontainer-license", LAST = "afts-devincontainer-license-last", ME = "afts-devincontainer-license-me", HERE = "deviation_incontainer.here";
+  function $(id){ return document.getElementById(id); }
+  function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function forget(){ try { localStorage.removeItem(KEY); } catch(e){} }
+  function say(t, bad){ var m = $("msg"); m.textContent = t || ""; m.className = t && bad ? "err" : ""; }
+  function busy(on){ document.body.classList.toggle("busy", !!on); }
+  function day(t){ return new Date(t).toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" }); }
+
+  /* Two ways to the token server. A script tag first. If the browser stops it,
+     a plain request without the visitor's Google cookies: several Google
+     accounts in one browser can turn the first one away. Asking twice is safe,
+     because the server gives the same session for the same token. */
+  function call(params, done, wait){
+    params.product = "deviation_incontainer"; wait = wait || 25000;
+    byScript(params, wait, function(r){
+      if (r.code !== "STOPPED") return done(r);
+      byFetch(params, wait, function(r2){ done(r2.code === "STOPPED" ? stopped(params.action, r2.why) : r2); });
+    });
+  }
+  var SLOW = { ok:false, code:"OFFLINE", message:"The token server did not answer. Try again in a moment." };
+  function query(params, cb){
+    var q = [], k; for (k in params) q.push(k + "=" + encodeURIComponent(params[k])); if (cb) q.push("callback=" + cb);
+    return GATE_URL + "?" + q.join("&");
+  }
+  function byScript(params, wait, done){
+    var cb = "afts_cb_" + Math.random().toString(36).slice(2, 12), el = document.createElement("script"), over = false;
+    function end(r){ if (over) return; over = true; clearTimeout(t); try { delete window[cb]; } catch(e){} if (el.parentNode) el.parentNode.removeChild(el); done(r); }
+    var t = setTimeout(function(){ end(SLOW); }, wait);
+    window[cb] = function(r){ end(r || { ok:false, code:"OFFLINE", message:"Empty answer. Try again." }); };
+    el.onerror = function(){ end({ ok:false, code:"STOPPED" }); };
+    el.src = query(params, cb);
+    document.head.appendChild(el);
+  }
+  function byFetch(params, wait, done){
+    var over = false, t = setTimeout(function(){ end(SLOW); }, wait);
+    function end(r){ if (over) return; over = true; clearTimeout(t); done(r); }
+    if (!window.fetch) return end({ ok:false, code:"STOPPED", why:"N" });
+    fetch(query(params), { credentials:"omit", redirect:"follow", cache:"no-store" }).then(function(a){
+      return a.text().then(function(s){
+        var r = null; try { r = JSON.parse(s); } catch(e){}
+        end(r && typeof r === "object" ? r : { ok:false, code:"STOPPED", why:"P" + a.status });
+      });
+    }).catch(function(){ end({ ok:false, code:"STOPPED", why:"B" }); });
+  }
+  /* what stopped, said so that it can be told on: 1 sign-in, 2 the program, 3 anything else; B blocked, P an error page */
+  function stopped(action, why){
+    if (navigator.onLine === false) return { ok:false, code:"OFFLINE", message:"This computer is not connected to the internet." };
+    var n = action === "activate" ? 1 : action === "program" ? 2 : 3;
+    if (n === 2) return { ok:false, code:"OFFLINE", message:"You are signed in, but the program did not arrive. Try again in a minute, or write to info@advfood.tech. Code 2" + why };
+    return { ok:false, code:"OFFLINE", message:(String(why).charAt(0) === "P" ? "The token server had a fault. Try again in a minute." :
+      "Something in this browser or network stops the call to the token server, often an ad blocker, a VPN or a company firewall. Try another browser or a private window.") + " Code " + n + why };
+  }
+
+  function unpack(b64){
+    var s = atob(b64), n = s.length, a = new Uint8Array(n);
+    for (var i = 0; i < n; i++) a[i] = s.charCodeAt(i);
+    return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+
+  /* fetch the program for an open session and put it in place of this page */
+  function open(s){
+    if (typeof DecompressionStream === "undefined") { busy(false); say("This browser is too old for Process Deviation In-Container. Update it, or use a current Chrome, Edge, Firefox or Safari.", true); return; }
+    busy(true);
+    call({ action:"program", session:s.sid }, function(r){
+      if (!r.ok) {
+        if (r.code !== "OFFLINE") forget();
+        busy(false); say(r.message || "The program could not be opened. Try again.", true); return;
+      }
+      var lic = { sid:r.sid, exp:r.exp, kind:r.kind, plan:r.plan, name:r.name, uses_left:r.uses_left, project:r.project || "", project_name:r.project_name || "" };
+      write(KEY, lic);
+      unpack(r.program).then(function(html){
+        html = html.split("@@GATE_URL@@").join(GATE_URL)
+                   .replace("/*@@SESSION@@*/null", function(){ return JSON.stringify(lic).replace(/</g, "\\u003c"); });
+        document.open(); document.write(html); document.close();
+      }).catch(function(){ busy(false); say("The program did not arrive whole. Try again.", true); });
+    }, 60000);
+  }
+
+  /* Remember me. On: the name, the email and the open session stay on this
+     computer, and the next visit goes straight in. Off: they last as long as
+     this tab. The token itself is never kept. */
+  function remember(){
+    write(ME, $("keep").checked ? { on:1, first:$("first").value.trim(), last:$("last").value.trim(), email:$("email").value.trim() } : { on:0 });
+    try { sessionStorage.setItem(HERE, "1"); } catch(e){}
+  }
+  function sameTab(){ try { return sessionStorage.getItem(HERE) === "1"; } catch(e){ return false; } }
+
+  function typed(){ return { name:($("first").value + " " + $("last").value).trim().replace(/\s+/g, " "), email:$("email").value.trim(), token:$("token").value.trim() }; }
+  function lock(on){ ["go","check","lost"].forEach(function(id){ $(id).disabled = on; }); }
+
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var t = typed();
+    if (!$("first").value.trim() || !$("last").value.trim()) return say("Enter your first and last name, as at checkout.", true);
+    if (t.email.indexOf("@") < 1) return say("Enter the email used at checkout.", true);
+    if (!t.token) return say("Enter your token.", true);
+    say("Checking"); lock(true);
+    call({ action:"activate", name:t.name, email:t.email, token:t.token }, function(r){
+      lock(false);
+      if (!r.ok) return say(r.message || "That did not work. Try again.", true);
+      say(""); remember(); open(r);
+    });
+  });
+  $("check").onclick = function(){
+    var t = typed();
+    if (!t.token) return say("Enter your token first. A check starts nothing.", true);
+    say("Checking"); lock(true);
+    call({ action:"check", name:t.name, email:t.email, token:t.token }, function(r){
+      lock(false);
+      if (!r.ok) return say(r.message || "The token could not be checked.", true);
+      if (r.kind === "plan") return say(r.plan + ", unlimited deviations, to " + day(r.until) + ".");
+      if (r.session) return say("Your deviation is open to " + day(r.session.exp) + "." + (r.uses_left ? " Deviations left after it: " + r.uses_left + "." : ""));
+      say(r.uses_left ? "Deviations left on this token: " + r.uses_left + ". The 30 days start when you open the program." : "This token has been used.");
+    });
+  };
+  $("lost").onclick = function(){
+    var m = $("email").value.trim();
+    if (m.indexOf("@") < 1) return say("Enter the email used at checkout, then press this again.", true);
+    say("Sending"); lock(true);
+    call({ action:"recover", email:m }, function(r){ lock(false); say(r.message || "If that address has a token, it is on its way.", !r.ok); });
+  };
+
+  /* a deviation belongs to the person who made it, with or without a token */
+  var kept = read(LAST);
+  if (kept && kept.app === "deviation_incontainer") {
+    $("kept").style.display = "block";
+    $("kept-a").onclick = function(e){
+      e.preventDefault();
+      var a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify(kept, null, 1)], { type:"application/json" }));
+      a.href = u; a.download = String(kept.name || "process_deviation").replace(/[^\w\-]+/g, "_") + ".json"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+    };
+  }
+
+  /* who was here last, and an open session: straight in */
+  var me = read(ME);
+  if (me && me.on === 0) { $("keep").checked = false; if (!sameTab()) forget(); }
+  else if (me) { $("first").value = me.first || ""; $("last").value = me.last || ""; $("email").value = me.email || ""; }
+  var s = read(KEY);
+  if (s && s.sid && (s.kind === "plan" || Date.parse(s.exp) > Date.now())) open(s);
+  else $(me && me.on && me.email ? "token" : "first").focus({ preventScroll:true });
+})();
+</script>
+</body>
+</html>
